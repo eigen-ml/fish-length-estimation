@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+.venv/
+# datasets, weights and runs stay local
+datasets/
+runs/
+*.pt
+*.mp4
+*.zip
