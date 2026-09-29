@@ -33,7 +33,14 @@ weight_g = weight_from_length(length_cm)
 
 Dataset: [Roboflow "Fish" v1](https://universe.roboflow.com/roboflow-gw7yv/fish-yzfml/dataset/1) (public domain), 680 underwater images of reef fish at 416×416. The export labels 13 fish families under two naming schemes and contains every image twice; `scripts/prepare_dataset.py` merges all classes into one "fish" class and keeps one copy of each image, which leaves 476 / 136 / 68 images for train / validation / test.
 
-DETECTOR_RESULTS
+YOLOv8n (COCO-pretrained, 3.0 M parameters) fine-tuned for 40 epochs at 416 px on a laptop CPU (Intel i5-13420H, about 40 minutes), seed 0:
+
+| Split | Images | Boxes | Precision | Recall | mAP50 | mAP50-95 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Validation (best epoch) | 136 | 330 | 0.813 | 0.831 | 0.882 | 0.618 |
+| Test | 68 | 207 | 0.803 | 0.768 | 0.832 | 0.539 |
+
+Inference took about 20 ms per image on the same CPU. The weights are not in the repository; `train_detector.py` reproduces them.
 
 These are reef fish photographed by divers, not trout in a tank or raceway, so this number says little about performance on a farm. It is a starting point to fine-tune from once trout images are labelled.
 
