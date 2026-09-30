@@ -4,12 +4,16 @@
 
 Estimating the length and weight of fish from camera images, aimed at trout farms where fish are still weighed by hand in small samples. Work in progress: the measurement part is written and tested, the detector is trained only on a public dataset of reef fish, and nothing has been checked against measured trout yet.
 
+![Detector output on test images](docs/img/predictions.jpg)
+
 ## How it works
 
-1. **Detect** each fish with a YOLO model (bounding box, or a mask with a segmentation model).
-2. **Measure** its length in pixels. With a mask, the outline is projected on its principal axis and the extent is the length, which does not depend on how the fish is rotated in the image. With only a box, the longer side is used, which is correct only for fish lying parallel to the image edges.
-3. **Scale** pixels to centimetres with an object of known length in the same plane as the fish (a ruler or a marker on the tank wall).
-4. **Weight** from length with W = a·L^b. The default a = 0.01, b = 3 corresponds to Fulton's condition factor K = 1.0; `fit_length_weight` fits a and b to fish that were actually measured and weighed.
+1. Detect each fish with a YOLO model (bounding box, or a mask with a segmentation model).
+2. Measure its length in pixels. With a mask, the outline is projected on its principal axis and the extent is the length, which does not depend on how the fish is rotated in the image. With only a box, the longer side is used, which is correct only for fish lying parallel to the image edges.
+3. Scale pixels to centimetres with an object of known length in the same plane as the fish (a ruler or a marker on the tank wall).
+4. Estimate weight from length with W = a·L^b. The default a = 0.01, b = 3 corresponds to Fulton's condition factor K = 1.0; `fit_length_weight` fits a and b to fish that were actually measured and weighed.
+
+<img src="docs/img/measurement.png" width="380" alt="Length measured along the principal axis of a mask">
 
 ```python
 from fishsize import mask_length_px, scale_cm_per_px, weight_from_length
@@ -40,7 +44,7 @@ YOLOv8n (COCO-pretrained, 3.0 M parameters) fine-tuned for 40 epochs at 416 px o
 | Validation (best epoch) | 136 | 330 | 0.813 | 0.831 | 0.882 | 0.618 |
 | Test | 68 | 207 | 0.803 | 0.768 | 0.832 | 0.539 |
 
-Inference took about 20 ms per image on the same CPU. The weights are not in the repository; `train_detector.py` reproduces them.
+The image at the top shows six test images: most single fish are found with tight boxes, while in crowded scenes (bottom right) some fish are missed and some boxes cover only part of a fish. Inference took about 20 ms per image on the same CPU. The weights are not in the repository; `train_detector.py` reproduces them.
 
 These are reef fish photographed by divers, not trout in a tank or raceway, so this number says little about performance on a farm. It is a starting point to fine-tune from once trout images are labelled.
 
@@ -51,6 +55,7 @@ pip install ".[detect]"
 
 python scripts/prepare_dataset.py Fish.v1-416x416.yolov8.zip datasets/fish
 python scripts/train_detector.py datasets/fish/data.yaml --epochs 40
+python scripts/make_figures.py --model runs/detect/fish/weights/best.pt --data datasets/fish
 python scripts/measure.py tank.mp4 --model runs/detect/fish/weights/best.pt \
        --ref-px 412 --ref-cm 20 --out measurements.csv
 ```
