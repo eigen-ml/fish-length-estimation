@@ -77,6 +77,13 @@ pytest
 
 The tests cover the geometry and the dataset conversion; they do not need Ultralytics or a GPU.
 
+## Authors
+
+This project was developed jointly by:
+
+- Ata Berk Öztürk
+- Kutay Dolunay
+
 ## License
 
 MIT for the code. The dataset and pretrained weights have their own licenses (Roboflow dataset: public domain; Ultralytics YOLO: AGPL-3.0).
